@@ -92,6 +92,22 @@ body.touch .b{display:flex}
 .pn input.q{width:100%;box-sizing:border-box;height:34px;margin:4px 0;background:#222;color:#fff;border:2px solid #555;font:14px monospace;padding:0 8px}
 .pn .cg{max-height:34vh;overflow:auto;align-content:start}
 </style>
+<style>
+/* controles de toque: joystick à esquerda, ações à direita, menu em linha no topo */
+#up,#dn,#lf,#rt{display:none!important}
+#joy{display:none;position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:var(--cb);width:128px;height:128px;border-radius:50%;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.5);touch-action:none}
+#knob{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.75);pointer-events:none}
+body.touch.started #joy{display:block}
+:root{--cb:calc(var(--sz) + 84px + env(safe-area-inset-bottom,0px));--cr:env(safe-area-inset-right,0px)}
+@media (orientation:landscape){:root{--cb:calc(18px + env(safe-area-inset-bottom,0px))}}
+#jp{right:calc(16px + var(--cr));bottom:var(--cb);width:68px;height:68px}
+#bk{right:calc(92px + var(--cr));bottom:var(--cb)}
+#pl{right:calc(22px + var(--cr));bottom:calc(var(--cb) + 78px)}
+#dnb{right:calc(156px + var(--cr));bottom:var(--cb)}
+#cbn{right:calc(80px + var(--cr));top:calc(50px + env(safe-area-inset-top,0px))}
+#pb{right:calc(144px + var(--cr));top:calc(50px + env(safe-area-inset-top,0px))}
+</style>
+
 </head>
 <body>
 <div id="cross"></div>
@@ -104,7 +120,7 @@ body.touch .b{display:flex}
 <div id="iv" class="pn"></div>
 <div id="fl"></div><div id="dead"><div>Você morreu<br><small>Toque para renascer</small></div></div>
 <div id="ld" style="display:none">Gerando o mundo…</div>
-<button class="b" id="up">▲</button><button class="b" id="dn">▼</button><button class="b" id="lf">◀</button><button class="b" id="rt">▶</button>
+<div id="joy"><div id="knob"></div></div><button class="b" id="up">▲</button><button class="b" id="dn">▼</button><button class="b" id="lf">◀</button><button class="b" id="rt">▶</button>
 <button class="b" id="jp">⤒</button><button class="b" id="bk">⛏</button><button class="b" id="pl">🧱</button>
 <div id="plist"></div><div id="chat"></div>
 <div id="sug"></div><div id="cin"><input id="ci" type="text" maxlength="120" placeholder="Mensagem…"><button id="cs">Enviar</button></div>
@@ -486,6 +502,12 @@ let lx,ly,lid=-1;
 cv.addEventListener('touchstart',e=>{touch=true;document.body.classList.add('touch');const t=e.changedTouches[0];lid=t.identifier;lx=t.clientX;ly=t.clientY},{passive:true});
 cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(t.identifier!=lid)continue;yaw-=(t.clientX-lx)*.006*SENS;pitch=Math.max(-1.5,Math.min(1.5,pitch-(t.clientY-ly)*.006*SENS));lx=t.clientX;ly=t.clientY}},{passive:true});
 const hold=(id,k)=>{const b=$(id);b.addEventListener('touchstart',e=>{e.preventDefault();touch=true;document.body.classList.add('touch');keys[k]=1});b.addEventListener('touchend',()=>keys[k]=0);b.addEventListener('touchcancel',()=>keys[k]=0)};
+// joystick: transforma a direção do dedo em W A S D
+{const j=$('joy'),n=$('knob');let id=null;
+const set=(x,y)=>{n.style.transform='translate('+x*40+'px,'+y*40+'px)';keys.KeyW=y<-.35?1:0;keys.KeyS=y>.35?1:0;keys.KeyA=x<-.35?1:0;keys.KeyD=x>.35?1:0};
+const move=e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier!==id)continue;const r=j.getBoundingClientRect();let x=(t.clientX-r.left-r.width/2)/45,y=(t.clientY-r.top-r.height/2)/45;const m=Math.max(1,Math.hypot(x,y));set(x/m,y/m)}};
+j.addEventListener('touchstart',e=>{touch=true;id=e.changedTouches[0].identifier;move(e)},{passive:false});j.addEventListener('touchmove',move,{passive:false});
+const end=e=>{for(const t of e.changedTouches)if(t.identifier===id){id=null;set(0,0)}};j.addEventListener('touchend',end);j.addEventListener('touchcancel',end)}
 hold('up','KeyW');hold('dn','KeyS');hold('lf','KeyA');hold('rt','KeyD');hold('jp','Space');hold('bk','Break');hold('dnb','ShiftLeft');$('jp').addEventListener('touchstart',spaceTap);
 $('pl').addEventListener('touchstart',e=>{e.preventDefault();touch=true;document.body.classList.add('touch');place()});
 $('ib').onclick=()=>{if(GM==3)return;view?closeView():openView(GM==1?'cr':'inv')};
