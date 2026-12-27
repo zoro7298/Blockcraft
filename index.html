@@ -551,8 +551,6 @@ const ondaT={value:0};
 for(const m of[matO,matW])m.onBeforeCompile=h=>{h.fragmentShader=h.fragmentShader.replace('#include <fog_fragment>','{float g=dot(gl_FragColor.rgb,vec3(.3,.59,.11));gl_FragColor.rgb=mix(vec3(g),gl_FragColor.rgb,1.22)*vec3(1.05,1.02,.98);}\n#include <fog_fragment>');
  if(m===matW){h.uniforms.ondaT=ondaT;h.vertexShader='uniform float ondaT;\n'+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y+=step(.5,fract(position.y))*(sin(position.x*1.3+ondaT*2.)+cos(position.z*1.1+ondaT*1.6))*.045;')}};
 matO.customProgramCacheKey=()=>'o';matW.customProgramCacheKey=()=>'w';
-{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,4,32,32,32);r.addColorStop(0,'rgba(255,240,180,.9)');r.addColorStop(1,'rgba(255,180,80,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
- const h=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));h.scale.set(90,90,1);sunM.add(h)}
 {const b=document.createElement('button');b.className='b';b.textContent='✨';b.style.cssText='right:calc(208px + env(safe-area-inset-right,0px));top:calc(50px + env(safe-area-inset-top,0px));display:none';document.body.append(b);
  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();enchant()});addEventListener('keydown',e=>{if(e.code=='KeyR'&&ready&&!view&&!paused&&!/INPUT|TEXTAREA/.test(e.target.tagName))enchant()});
  setInterval(()=>{b.style.display=ready&&!view&&!dead&&encOpts().length?'block':'none'},300)}
@@ -1026,9 +1024,9 @@ function cbPanel(){iv.innerHTML='';const e=view.ent;iv.appendChild(dv('t','Bloco
  const x=document.createElement('button');x.className='x';x.textContent='Pronto';x.onclick=closeView;iv.appendChild(x)}
 
 // ================= inventário criativo =================
-const CRC=[['Tudo',()=>true],['Blocos',id=>isBlk(id)&&id!=29],['Ferramentas',id=>!!toolOf(id)],['Armaduras',id=>!!armOf(id)],['Comida',id=>!!FOOD[id]],['Materiais',id=>id>=64&&id<=69],['Utilidades',id=>id==29||id==17]];
+const CRC=[['Tudo',()=>true],['Novidades',id=>[30,31,32,33,35,117,118].includes(id)],['Blocos',id=>isBlk(id)&&id!=29],['Ferramentas',id=>!!toolOf(id)],['Armaduras',id=>!!armOf(id)],['Comida',id=>!!FOOD[id]],['Materiais',id=>id>=64&&id<=69],['Utilidades',id=>id==29||id==17]];
 let crQ='',crCat=0;
-function crList(){const q=norm(crQ),o=[];for(let id=1;id<=115;id++){if(!NM[id]||id==18||id==28||!CRC[crCat][1](id))continue;if(q&&!norm(NM[id]).includes(q)&&!(IKEYR[id]||'').includes(q))continue;o.push(id)}return o}
+function crList(){const q=norm(crQ),o=[];for(let id=1;id<=118;id++){if(!NM[id]||id==18||id==28||!CRC[crCat][1](id))continue;if(q&&!norm(NM[id]).includes(q)&&!(IKEYR[id]||'').includes(q))continue;o.push(id)}return o}
 function giveCursor(id,one){const n=one?1:mx(id);if(cur&&cur.i==id&&mx(id)>1)cur.n=Math.min(mx(id),cur.n+n);else cur=mkS(id,n);ui()}
 function crGrid(g){g.innerHTML='';for(const id of crList()){const e=dv('s');fillSlot(e,mkS(id,1));let t=0,lp=false;
   e.onpointerdown=ev=>{if(ev.button==2){giveCursor(id,true);return}lp=false;t=setTimeout(()=>{lp=true;giveCursor(id,true)},450)};
